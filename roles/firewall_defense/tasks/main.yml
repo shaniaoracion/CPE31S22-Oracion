@@ -1,0 +1,42 @@
+---
+# =========================
+# NORMAL FIREWALL SETUP
+# =========================
+- name: Install UFW
+  apt:
+    name: ufw
+    state: present
+    update_cache: yes
+
+- name: Reset UFW
+  command: ufw --force reset
+
+- name: Set default policy to deny incoming
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: Set default policy to allow outgoing
+  ufw:
+    direction: outgoing
+    policy: allow
+
+- name: Allow SSH with rate limiting
+  ufw:
+    rule: limit
+    port: "{{ ssh_port }}"
+    proto: tcp
+  when: not panic_mode
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+
+# =========================
+# PANIC MODE (SUPPLEMENTARY)
+# =========================
+- name: PANIC MODE DENY ALL THE INCOMING TRAFFIC
+  ufw:
+    rule: deny
+    direction: in
+  when: panic_mode
